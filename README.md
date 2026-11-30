@@ -6,7 +6,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org)
 [![MCP](https://img.shields.io/badge/MCP-stdio-black.svg)](https://modelcontextprotocol.io)
 
-A local [Model Context Protocol](https://modelcontextprotocol.io) server for [Modulate's Velma](https://docs.modulate.ai) voice AI. It lets MCP clients such as Claude Desktop, Claude Code, Cursor and Windsurf check a recording for deepfake voices or AI music, redact personal data, transcribe, detect emotion, accent, language and sound events, and analyse a conversation. Twelve tools cover the Velma batch API.
+A local [Model Context Protocol](https://modelcontextprotocol.io) server for [Modulate's Velma](https://docs.modulate.ai?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) voice AI. It lets MCP clients such as Claude Desktop, Claude Code, Cursor and Windsurf check a recording for deepfake voices or AI music, redact personal data, transcribe, detect emotion, accent, language and sound events, and analyse a conversation. Twelve tools cover the Velma batch API.
 
 Prefer plain instructions over a running server? See the companion [Velma Skills](https://github.com/modulate-ai/velma-skills) repo.
 
@@ -14,7 +14,7 @@ Velma is a trademark of Modulate.
 
 ## Quickstart
 
-1. Get a Velma API key: sign up at https://platform.modulate.ai/signup-request, then create a key on the API Keys page. New accounts get free credits.
+1. Get a Velma API key: sign up at https://platform.modulate.ai/signup-request?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2, then create a key on the API Keys page. New accounts get free credits.
 2. Install [uv](https://docs.astral.sh/uv/). It needs Python 3.10 or newer.
 3. Add the server to your MCP client. Claude Desktop (`claude_desktop_config.json`), Cursor (`~/.cursor/mcp.json`) and Windsurf (`~/.codeium/windsurf/mcp_config.json`) use the same block:
 
@@ -81,18 +81,18 @@ Each call uploads the file to Modulate's API and uses credits.
 
 | Tool | What it does | API reference |
 | - | - | - |
-| `detect_synthetic_voice(file_path)` | Frame-by-frame deepfake check. Returns a summary (frame counts, share of speech marked synthetic, mean confidences) and the raw frames. | [Deepfake Detection](https://docs.modulate.ai/api-reference/svd/batch) |
-| `detect_ai_music(file_path)` | Returns `primary_verdict` (`ai-vocal-music`, `ai-instrumental`, `not-ai-music`), vocal and instrumental AI percentages, and windows. | [AI Music Detection](https://docs.modulate.ai/api-reference/ai-music-detection/batch) |
-| `redact_audio(file_path, language?, speaker_diarization?)` | Returns the redacted transcript, utterances and silenced ranges, plus the redacted MP3 as a file, a resource, or both. | [PII/PHI Redaction](https://docs.modulate.ai/api-reference/redaction/batch) |
-| `transcribe_audio(file_path, speaker_diarization?, emotion_signal?, accent_signal?, deepfake_signal?, pii_phi_tagging?, language?)` | Returns text and utterances with the signals you ask for. | [Transcription](https://docs.modulate.ai/api-reference/stt/batch) |
-| `analyze_conversation(file_path, config?)` | Velma Triage: summary, topics, conversation type, behaviours. `config` is `default` or a JSON `BatchConfig`. | [Velma Triage](https://docs.modulate.ai/api-reference/velma/batch) |
-| `detect_emotion(file_path)` | One emotion label for the file plus a label per time window. | [Emotion Detection](https://docs.modulate.ai/api-reference/emotion/batch) |
-| `detect_accent(file_path)` | One accent label for the file plus a label per time window. | [Accent Detection](https://docs.modulate.ai/api-reference/accent/batch) |
-| `detect_language(file_path)` | Spoken language name, ISO 639-1 code and confidence. Analyses the first 30 seconds. | [Language Detection](https://docs.modulate.ai/api-reference/language-detection/batch) |
-| `detect_audio_events(file_path)` | Probabilities for non-speech sound events (applause, dog bark, glass shattering and more) and the top event. | [Audio Event Detection](https://docs.modulate.ai/api-reference/audio-event-detection/batch) |
-| `classify_music_speech(file_path)` | Music or speech, with percentages and frame-level probabilities. Not an AI-music check. | [Music Detection](https://docs.modulate.ai/api-reference/music-detection/batch) |
-| `transcribe_english_fast(file_path, speaker_diarization?, time_stamps?, medical_domain?)` | Fast English transcript with optional word timings, speaker turns and medical term correction. | [English Fast Transcription](https://docs.modulate.ai/api-reference/stt/batch-english-vfast) |
-| `transcribe_multilingual_fast(file_path, language?)` | Fast multilingual transcript and the language it is in. No diarization or word timings. | [Multilingual Fast Transcription](https://docs.modulate.ai/api-reference/stt/batch-multilingual-vfast) |
+| `detect_synthetic_voice(file_path)` | Frame-by-frame deepfake check. Returns a summary (frame counts, share of speech marked synthetic, mean confidences) and the raw frames. | [Deepfake Detection](https://docs.modulate.ai/api-reference/svd/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `detect_ai_music(file_path)` | Returns `primary_verdict` (`ai-vocal-music`, `ai-instrumental`, `not-ai-music`), vocal and instrumental AI percentages, and windows. | [AI Music Detection](https://docs.modulate.ai/api-reference/ai-music-detection/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `redact_audio(file_path, language?, speaker_diarization?)` | Returns the redacted transcript, utterances and silenced ranges, plus the redacted MP3 as a file, a resource, or both. | [PII/PHI Redaction](https://docs.modulate.ai/api-reference/redaction/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `transcribe_audio(file_path, speaker_diarization?, emotion_signal?, accent_signal?, deepfake_signal?, pii_phi_tagging?, language?)` | Returns text and utterances with the signals you ask for. | [Transcription](https://docs.modulate.ai/api-reference/stt/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `analyze_conversation(file_path, config?)` | Velma Triage: summary, topics, conversation type, behaviours. `config` is `default` or a JSON `BatchConfig`. | [Velma Triage](https://docs.modulate.ai/api-reference/velma/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `detect_emotion(file_path)` | One emotion label for the file plus a label per time window. | [Emotion Detection](https://docs.modulate.ai/api-reference/emotion/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `detect_accent(file_path)` | One accent label for the file plus a label per time window. | [Accent Detection](https://docs.modulate.ai/api-reference/accent/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `detect_language(file_path)` | Spoken language name, ISO 639-1 code and confidence. Analyses the first 30 seconds. | [Language Detection](https://docs.modulate.ai/api-reference/language-detection/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `detect_audio_events(file_path)` | Probabilities for non-speech sound events (applause, dog bark, glass shattering and more) and the top event. | [Audio Event Detection](https://docs.modulate.ai/api-reference/audio-event-detection/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `classify_music_speech(file_path)` | Music or speech, with percentages and frame-level probabilities. Not an AI-music check. | [Music Detection](https://docs.modulate.ai/api-reference/music-detection/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `transcribe_english_fast(file_path, speaker_diarization?, time_stamps?, medical_domain?)` | Fast English transcript with optional word timings, speaker turns and medical term correction. | [English Fast Transcription](https://docs.modulate.ai/api-reference/stt/batch-english-vfast?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `transcribe_multilingual_fast(file_path, language?)` | Fast multilingual transcript and the language it is in. No diarization or word timings. | [Multilingual Fast Transcription](https://docs.modulate.ai/api-reference/stt/batch-multilingual-vfast?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
 
 Detection results are probability signals, not proof. Spot-check redacted output before sharing it. `medical_domain` corrects misheard clinical terms in English audio and adds some latency. The docs give no accuracy figure, so test it on your own audio.
 
@@ -142,7 +142,7 @@ On a human reading (`real-2.wav`) all 3 frames came back `non-synthetic`, mean c
 
 - Tools read local files only inside `VELMA_MCP_BASE_PATH`. `..` escapes, absolute paths outside it, and symlinks pointing outside are rejected.
 - Your API key stays on your machine. It is not logged and is scrubbed from error text.
-- **Audio leaves your machine.** Every tool uploads the file to Modulate's API. Per Modulate's [FAQ](https://docs.modulate.ai/faq), self-service (pay-as-you-go) accounts are enrolled in the Model Improvement Program, so audio may be used to train and improve models. To opt out, contact sales@modulate.ai. Do not send audio you may not share.
+- **Audio leaves your machine.** Every tool uploads the file to Modulate's API. Per Modulate's [FAQ](https://docs.modulate.ai/faq?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2), self-service (pay-as-you-go) accounts are enrolled in the Model Improvement Program, so audio may be used to train and improve models. To opt out, contact sales@modulate.ai. Do not send audio you may not share.
 - Logs go to stderr only: tool name and HTTP status. No audio, no key.
 
 ## Limits
@@ -164,7 +164,7 @@ Streaming (WebSocket) is not covered. For a working streaming example, see [velm
 | 429 with "Insufficient credits" or "Monthly usage limit" | Do not retry. Add credits or wait for the next cycle. |
 | 422 on deepfake detection | The audio is under 0.5 seconds. |
 
-More causes and fixes are in the Velma [troubleshooting guide](https://docs.modulate.ai/guides/troubleshooting). For limits and keys, see [authentication and rate limits](https://docs.modulate.ai/guides/authentication). Questions go to [Modulate support](https://docs.modulate.ai/support).
+More causes and fixes are in the Velma [troubleshooting guide](https://docs.modulate.ai/guides/troubleshooting?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2). For limits and keys, see [authentication and rate limits](https://docs.modulate.ai/guides/authentication?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2). Questions go to [Modulate support](https://docs.modulate.ai/support?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2).
 
 ## Development
 
@@ -179,8 +179,8 @@ Most tests use mocked responses. Some data in `tests/data/` is derived from the 
 
 ## Links
 
-- [Velma docs](https://docs.modulate.ai), [Which API should I use?](https://docs.modulate.ai/guides/which-api), [pricing](https://www.modulate.ai/api-pricing)
-- [Get an API key](https://platform.modulate.ai/signup-request)
+- [Velma docs](https://docs.modulate.ai?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2), [Which API should I use?](https://docs.modulate.ai/guides/which-api?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2), [pricing](https://www.modulate.ai/api-pricing?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2)
+- [Get an API key](https://platform.modulate.ai/signup-request?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2)
 - [Model Context Protocol](https://modelcontextprotocol.io)
 
 ## Licence
