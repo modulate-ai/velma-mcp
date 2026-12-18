@@ -20,5 +20,6 @@
   "429_monthly": "Monthly usage limit reached.",
   "500": "Internal server error",
   "502": "Unable to complete the request. Please try again.",
+  "503": "The service is temporarily unavailable.",
   "504": "The request timed out. Please try again."
 }

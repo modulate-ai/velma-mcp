@@ -200,7 +200,8 @@ CASES = [
     (422, {"detail": E["422_list"]}, "body.upload_file: Field required"),
     (429, E["429_concurrency"], "try again"), (429, E["429_credits"], "Do not retry"),
     (429, E["429_monthly"], "Do not retry"), (500, E["500"], "500"),
-    (502, E["502"], "502"), (504, E["504"], "504"),
+    (502, E["502"], "502"), (503, E["503"], "Velma is temporarily unavailable"),
+    (504, E["504"], "504"),
 ]  # fmt: skip
 
 
@@ -231,7 +232,7 @@ async def test_non_json_error_body(api, audio):
         await server.transcribe_audio("clip.wav")
 
 
-@pytest.mark.parametrize("status", [400, 401, 403, 413, 422, 429, 500, 502, 504])
+@pytest.mark.parametrize("status", [400, 401, 403, 413, 422, 429, 500, 502, 503, 504])
 async def test_key_never_in_errors(api, audio, status):
     api.post(STT).respond(status, json={"detail": f"echo {KEY} here"})
     with pytest.raises(ToolError) as exc:
@@ -413,7 +414,7 @@ async def test_new_tools_reject_bad_extension(api, env, name, url, kwargs, bad):
 
 
 @pytest.mark.parametrize("name,url,kwargs,bad", NEW_TOOLS)
-@pytest.mark.parametrize("status", [400, 401, 403, 413, 422, 429, 500, 502, 504])
+@pytest.mark.parametrize("status", [400, 401, 403, 413, 422, 429, 500, 502, 503, 504])
 async def test_new_tools_never_leak_key(api, audio, name, url, kwargs, bad, status):
     api.post(url).respond(status, json={"detail": f"echo {KEY} here"})
     with pytest.raises(ToolError) as exc:

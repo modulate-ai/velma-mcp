@@ -93,6 +93,8 @@ def error_message(status: int, detail: str) -> str:
         return f"Velma could not process the input (422): {d}."
     if status == 504:
         return f"Velma timed out (504): {d}. Try again, or use a shorter file."
+    if status == 503:
+        return f"Velma is temporarily unavailable (503): {d}. Try again later."
     if status in (500, 502):
         return f"Velma server error ({status}): {d}. Try again later."
     return f"Unexpected response from Velma ({status}): {d}."
