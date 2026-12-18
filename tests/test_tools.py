@@ -130,6 +130,37 @@ async def test_redact_files_mode_default(api, audio, env):
     body = route.calls.last.request.content.decode("latin-1")
     assert 'name="language"\r\n\r\nen' in body
     assert 'name="speaker_diarization"\r\n\r\ntrue' in body
+    assert 'name="start_redaction_padding_ms"' not in body
+    assert 'name="end_redaction_padding_ms"' not in body
+
+
+async def test_redact_padding_options(api, audio):
+    route = redaction_route(api)
+    await server.redact_audio(
+        "clip.wav",
+        speaker_diarization=False,
+        start_redaction_padding_ms=250,
+        end_redaction_padding_ms=0,
+    )
+    body = route.calls.last.request.content.decode("latin-1")
+    assert 'name="speaker_diarization"\r\n\r\nfalse' in body
+    assert 'name="start_redaction_padding_ms"\r\n\r\n250' in body
+    assert 'name="end_redaction_padding_ms"\r\n\r\n0' in body
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"start_redaction_padding_ms": -1},
+        {"end_redaction_padding_ms": -10},
+        {"start_redaction_padding_ms": -1, "end_redaction_padding_ms": 50},
+    ],
+)
+async def test_redact_rejects_negative_padding(api, audio, kwargs):
+    route = redaction_route(api)
+    with pytest.raises(ToolError, match="padding"):
+        await server.redact_audio("clip.wav", **kwargs)
+    assert not route.called
 
 
 async def test_redact_never_overwrites(api, audio):

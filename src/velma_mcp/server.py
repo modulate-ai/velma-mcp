@@ -26,13 +26,18 @@ MAX_RESOURCES = 10
 _redacted: OrderedDict[str, bytes] = OrderedDict()
 
 
-def _form(**fields: bool | str | None) -> dict[str, str]:
+def _form(**fields: bool | int | str | None) -> dict[str, str]:
     """Keep only the fields the caller set. Booleans go as 'true' or 'false'."""
     out: dict[str, str] = {}
     for name, value in fields.items():
         if value is None:
             continue
-        out[name] = ("true" if value else "false") if isinstance(value, bool) else value
+        if isinstance(value, bool):
+            out[name] = "true" if value else "false"
+        elif isinstance(value, int):
+            out[name] = str(value)
+        else:
+            out[name] = value
     return out
 
 
@@ -42,6 +47,11 @@ def _check_language(language: str | None) -> None:
             f"Invalid language '{language}'. Use an ISO 639-1 code such as 'en' or 'fr' "
             "(a region suffix like 'en-US' is accepted)."
         )
+
+
+def _check_non_negative(name: str, value: int | None) -> None:
+    if value is not None and value < 0:
+        raise ToolError(f"{name} must be 0 or greater, got {value}.")
 
 
 @mcp.tool()
@@ -162,6 +172,8 @@ async def redact_audio(
     file_path: str,
     language: str | None = None,
     speaker_diarization: bool | None = None,
+    start_redaction_padding_ms: int | None = None,
+    end_redaction_padding_ms: int | None = None,
 ) -> dict[str, Any]:
     """Transcribe an audio file and silence PII/PHI (names, numbers, health data) in text and audio.
 
@@ -174,15 +186,26 @@ async def redact_audio(
     file_path: path to the audio file, relative to VELMA_MCP_BASE_PATH or absolute inside it.
     language: optional ISO 639-1 hint such as 'en'. Omit to auto-detect.
     speaker_diarization: label speakers (API default is true). Omit to use the default.
+    start_redaction_padding_ms: extra silence in ms prepended before each redacted range
+    (must be >= 0; API default is 100). Omit to use the default.
+    end_redaction_padding_ms: extra silence in ms appended after each redacted range
+    (must be >= 0; API default is 0). Omit to use the default.
     """
     settings = load_settings()
     _check_language(language)
+    _check_non_negative("start_redaction_padding_ms", start_redaction_padding_ms)
+    _check_non_negative("end_redaction_padding_ms", end_redaction_padding_ms)
     path = resolve_input(file_path, settings.base_path, SPEECH_EXTENSIONS)
     response = await post_upload(
         "redact_audio",
         "/api/velma-2-pii-phi-redaction-batch",
         path,
-        _form(language=language, speaker_diarization=speaker_diarization),
+        _form(
+            language=language,
+            speaker_diarization=speaker_diarization,
+            start_redaction_padding_ms=start_redaction_padding_ms,
+            end_redaction_padding_ms=end_redaction_padding_ms,
+        ),
     )
     metadata, audio = parse_redaction_response(response)
     out: dict[str, Any] = {

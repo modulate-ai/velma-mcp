@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added `start_redaction_padding_ms` and `end_redaction_padding_ms` options to `redact_audio`.
+
 ## 0.2.0
 
 - Moved out of the combined `velma-agent-tools` repo into its own repository, with the package at the repo root.
