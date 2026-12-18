@@ -191,6 +191,36 @@ async def test_invalid_output_mode_at_startup(monkeypatch):
         server.main()
 
 
+@pytest.mark.parametrize("value", [None, "   "])
+def test_missing_api_key_warns_at_startup(monkeypatch, caplog, capsys, value):
+    if value is None:
+        monkeypatch.delenv("VELMA_API_KEY", raising=False)
+    else:
+        monkeypatch.setenv("VELMA_API_KEY", value)
+    ran = []
+    monkeypatch.setattr(server.mcp, "run", lambda: ran.append(True))
+    with caplog.at_level("WARNING", logger="velma_mcp"):
+        server.main()
+    assert ran == [True]
+    assert capsys.readouterr().out == ""
+    warnings = [r for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert "VELMA_API_KEY is not set" in warnings[0].getMessage()
+
+
+def test_set_api_key_does_not_warn_at_startup(monkeypatch, caplog, capsys):
+    monkeypatch.setenv("VELMA_API_KEY", KEY)
+    ran = []
+    monkeypatch.setattr(server.mcp, "run", lambda: ran.append(True))
+    with caplog.at_level("WARNING", logger="velma_mcp"):
+        server.main()
+    assert ran == [True]
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert KEY not in captured.err
+    assert [r for r in caplog.records if r.levelname == "WARNING"] == []
+
+
 # --- errors -------------------------------------------------------------------------
 
 E = load("errors.json")
