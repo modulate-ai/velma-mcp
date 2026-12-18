@@ -56,6 +56,33 @@ async def test_synthetic_all_silent(api, audio):
     assert s["mean_confidence_synthetic_frames"] is None
 
 
+async def test_synthetic_tie(api, audio):
+    data = {"filename": "tie.wav", "duration_ms": 3000, "frames": [
+        {"start_time_ms": 0, "end_time_ms": 1000, "verdict": "synthetic", "confidence": 0.9},
+        {"start_time_ms": 1000, "end_time_ms": 2000, "verdict": "non-synthetic", "confidence": 0.8},
+        {"start_time_ms": 2000, "end_time_ms": 3000, "verdict": "no-content", "confidence": 1.0},
+    ]}
+    api.post(SVD).respond(200, json=data)
+    s = (await server.detect_synthetic_voice("clip.wav"))["summary"]
+    assert s["majority_verdict"] == "tie"
+    assert s["synthetic_share_of_non_silent_frames"] == 0.5
+    assert s["mean_confidence_synthetic_frames"] == 0.9
+    assert s["mean_confidence_non_synthetic_frames"] == 0.8
+
+
+async def test_synthetic_non_synthetic_only(api, audio):
+    data = {"filename": "human.wav", "duration_ms": 2000, "frames": [
+        {"start_time_ms": 0, "end_time_ms": 1000, "verdict": "non-synthetic", "confidence": 0.95},
+        {"start_time_ms": 1000, "end_time_ms": 2000, "verdict": "non-synthetic", "confidence": 0.85},
+    ]}
+    api.post(SVD).respond(200, json=data)
+    s = (await server.detect_synthetic_voice("clip.wav"))["summary"]
+    assert s["majority_verdict"] == "non-synthetic"
+    assert s["synthetic_share_of_non_silent_frames"] == 0.0
+    assert s["mean_confidence_synthetic_frames"] is None
+    assert s["mean_confidence_non_synthetic_frames"] == pytest.approx(0.9, abs=1e-4)
+
+
 async def test_music(api, audio):
     api.post(MUSIC).respond(200, json=load("music.json"))
     out = await server.detect_ai_music("clip.wav")
