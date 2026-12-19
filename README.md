@@ -37,6 +37,15 @@ Velma is a trademark of Modulate.
 }
 ```
 
+For [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers), go to **Settings > Developer > Edit Config** to open or create the file:
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+On Windows, use forward slashes in JSON, for example `"VELMA_MCP_BASE_PATH": "C:/Users/you/Audio"`. Replace the example path with your audio folder.
+
+You can also use `~/Audio` on either platform. Velma uses `Path.expanduser()` to expand `~` to your home directory.
+
 Claude Code:
 
 ```bash
