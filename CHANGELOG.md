@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New tool `list_triage_presets` lists the Velma Triage behavior presets, so callers can find the identifiers to use as `"preset:<identifier>"` in `analyze_conversation`.
+
 ## 0.2.0
 
 - Moved out of the combined `velma-agent-tools` repo into its own repository, with the package at the repo root.

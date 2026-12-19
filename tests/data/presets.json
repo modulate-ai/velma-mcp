@@ -1,0 +1,17 @@
+{
+  "_comment": "Derived from the docs example (docs.modulate.ai/velma/behaviors/using-behaviors.md), not captured from the live API.",
+  "presets": [
+    {
+      "identifier": "service_churn",
+      "name": "Service Churn",
+      "short_description": "Customer decides to cancel an ongoing service.",
+      "detailed_description": "To qualify, the speech must fit the following criteria: The speech must feature assertions that the speaker would like to cancel a service or subscription. The speech must not be phrased as a threat in the first or second person voice."
+    },
+    {
+      "identifier": "harassment",
+      "name": "Harassment",
+      "short_description": "Targeted, repeated hostile behavior toward a participant.",
+      "detailed_description": "..."
+    }
+  ]
+}

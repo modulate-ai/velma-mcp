@@ -20,14 +20,15 @@ FIXTURES = next((p for p in (ROOT.parent / "fixtures", ROOT / "fixtures") if p.i
 
 @pytest.fixture(autouse=True)
 def fixtures_dir(monkeypatch):
-    if FIXTURES is None:
-        pytest.skip("no fixtures folder found")
-    monkeypatch.setenv("VELMA_MCP_BASE_PATH", str(FIXTURES))
+    if FIXTURES is not None:
+        monkeypatch.setenv("VELMA_MCP_BASE_PATH", str(FIXTURES))
     monkeypatch.setenv("VELMA_MCP_OUTPUT_MODE", "files")
     return FIXTURES
 
 
 def need(name):
+    if FIXTURES is None:
+        pytest.skip("no fixtures folder found")
     if not (FIXTURES / name).is_file():
         pytest.skip(f"fixture {name} missing")
     return name
@@ -119,3 +120,9 @@ async def test_live_transcribe_english_fast_options():
 async def test_live_transcribe_multilingual_fast():
     out = await server.transcribe_multilingual_fast(need("pii-speech.wav"))
     assert {"text", "duration_ms", "language"} <= out.keys()
+
+
+async def test_live_list_triage_presets():
+    out = await server.list_triage_presets()
+    assert out and isinstance(out, list)
+    assert all(isinstance(p["identifier"], str) and isinstance(p["short_description"], str) for p in out)

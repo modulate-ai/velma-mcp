@@ -8,7 +8,7 @@
 
 Transcribe audio files, check a recording for a deepfake voice or AI-generated music, and redact personal data, from your AI assistant.
 
-A local [Model Context Protocol](https://modelcontextprotocol.io) server for [Modulate's Velma](https://docs.modulate.ai?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) voice AI. It lets MCP clients such as Claude Desktop, Claude Code, Cursor and Windsurf check a recording for deepfake voices or AI music, redact personal data, transcribe, detect emotion, accent, language and sound events, and analyse a conversation. Twelve tools cover the Velma batch API.
+A local [Model Context Protocol](https://modelcontextprotocol.io) server for [Modulate's Velma](https://docs.modulate.ai?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) voice AI. It lets MCP clients such as Claude Desktop, Claude Code, Cursor and Windsurf check a recording for deepfake voices or AI music, redact personal data, transcribe, detect emotion, accent, language and sound events, and analyse a conversation. Thirteen tools cover the twelve Velma batch endpoints plus the Velma Triage preset list.
 
 Prefer plain instructions over a running server? See the companion [Velma Skills](https://github.com/modulate-ai/velma-skills) repo.
 
@@ -57,7 +57,7 @@ flowchart LR
     classDef velma fill:#ede9fe,stroke:#7c3aed,color:#0f172a
 
     A["<b>MCP client</b><br/>Claude, Cursor, Windsurf"]:::client
-    B["<b>velma-mcp</b><br/>local stdio process<br/>12 tools"]:::local
+    B["<b>velma-mcp</b><br/>local stdio process<br/>13 tools"]:::local
     C["<b>File sandbox</b><br/>VELMA_MCP_BASE_PATH"]:::local
     D["<b>Velma batch API</b><br/>platform.modulate.ai"]:::velma
     E["<b>Result</b><br/>JSON, redacted MP3<br/>as file or resource"]:::client
@@ -68,7 +68,7 @@ flowchart LR
     D --> E
 ```
 
-The client starts the server and calls its tools over stdio. Each tool resolves the file path inside `VELMA_MCP_BASE_PATH`, uploads the file to the Velma endpoint and returns a short, structured result. The API key stays on your machine, is sent only to Modulate in the `X-API-Key` header and is scrubbed from error text.
+The client starts the server and calls its tools over stdio. Each tool resolves the file path inside `VELMA_MCP_BASE_PATH`, uploads the file to the Velma endpoint and returns a short, structured result. `list_triage_presets` takes no file and only reads the preset list. The API key stays on your machine, is sent only to Modulate in the `X-API-Key` header and is scrubbed from error text.
 
 ## Example prompts
 
@@ -101,7 +101,7 @@ Yes. `detect_ai_music` returns a verdict (`ai-vocal-music`, `ai-instrumental` or
 
 ### Does the audio leave my machine?
 
-Yes. Every tool uploads the file to Modulate's API. See [Security](#security) before sending audio you may not share.
+Yes. Every tool that takes a file uploads it to Modulate's API. See [Security](#security) before sending audio you may not share.
 
 ### What does it cost?
 
@@ -116,6 +116,7 @@ Each tool call is one API call, billed per hour of audio. Velma lists batch pric
 | `redact_audio(file_path, language?, speaker_diarization?)` | Returns the redacted transcript, utterances and silenced ranges, plus the redacted MP3 as a file, a resource, or both. | [PII/PHI Redaction](https://docs.modulate.ai/api-reference/redaction/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
 | `transcribe_audio(file_path, speaker_diarization?, emotion_signal?, accent_signal?, deepfake_signal?, pii_phi_tagging?, language?)` | Returns text and utterances with the signals you ask for. | [Transcription](https://docs.modulate.ai/api-reference/stt/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
 | `analyze_conversation(file_path, config?)` | Velma Triage: summary, topics, conversation type, behaviours. `config` is `default` or a JSON `BatchConfig`. | [Velma Triage](https://docs.modulate.ai/api-reference/velma/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
+| `list_triage_presets()` | Lists Velma Triage behavior presets (`identifier`, `short_description`). Pass one to `analyze_conversation` as `"preset:<identifier>"` in the config's `behaviors`. No audio is uploaded. | [Velma Triage Presets](https://docs.modulate.ai/api-reference/velma/presets?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
 | `detect_emotion(file_path)` | One emotion label for the file plus a label per time window. | [Emotion Detection](https://docs.modulate.ai/api-reference/emotion/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
 | `detect_accent(file_path)` | One accent label for the file plus a label per time window. | [Accent Detection](https://docs.modulate.ai/api-reference/accent/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
 | `detect_language(file_path)` | Spoken language name, ISO 639-1 code and confidence. Analyses the first 30 seconds. | [Language Detection](https://docs.modulate.ai/api-reference/language-detection/batch?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2) |
@@ -174,7 +175,7 @@ On a human reading (`real-2.wav`) all 3 frames came back `non-synthetic`, mean c
 
 - Tools read local files only inside `VELMA_MCP_BASE_PATH`. `..` escapes, absolute paths outside it, and symlinks pointing outside are rejected.
 - Your API key stays on your machine. It is not logged and is scrubbed from error text.
-- **Audio leaves your machine.** Every tool uploads the file to Modulate's API. Per Modulate's [FAQ](https://docs.modulate.ai/faq?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2), self-service (pay-as-you-go) accounts are enrolled in the Model Improvement Program, so audio may be used to train and improve models. To opt out, contact sales@modulate.ai. Do not send audio you may not share.
+- **Audio leaves your machine.** Every tool that takes a file uploads it to Modulate's API. Per Modulate's [FAQ](https://docs.modulate.ai/faq?utm_source=github&utm_medium=repo&utm_campaign=infrasity_m2_repo3.2), self-service (pay-as-you-go) accounts are enrolled in the Model Improvement Program, so audio may be used to train and improve models. To opt out, contact sales@modulate.ai. Do not send audio you may not share.
 - Logs go to stderr only: tool name and HTTP status. No audio, no key.
 
 ## Limits

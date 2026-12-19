@@ -1,4 +1,4 @@
-"""Velma MCP server: twelve tools over stdio."""
+"""Velma MCP server: thirteen tools over stdio."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 
-from .client import json_body, parse_redaction_response, post_upload
+from .client import get_json, json_body, parse_redaction_response, post_upload
 from .config import load_settings
 from .paths import SPEECH_EXTENSIONS, WIDE_EXTENSIONS, resolve_input
 
@@ -260,6 +260,7 @@ async def analyze_conversation(file_path: str, config: str | None = None) -> dic
 
     file_path: path to the audio file, relative to VELMA_MCP_BASE_PATH or absolute inside it.
     config: 'default' (also used when omitted) or a JSON object string with a Velma Triage config.
+        To use a preset, call list_triage_presets and add "preset:<identifier>" to `behaviors`.
     """
     path = resolve_input(file_path, load_settings().base_path, SPEECH_EXTENSIONS)
     if config is not None and config != "default":
@@ -287,6 +288,25 @@ async def analyze_conversation(file_path: str, config: str | None = None) -> dic
         "model_version": data.get("model_version"),
         "raw": data,
     }
+
+
+@mcp.tool()
+async def list_triage_presets() -> list[dict[str, Any]]:
+    """List the behavior presets Velma Triage offers. No audio is uploaded.
+
+    Returns one entry per preset with 'identifier' and 'short_description'. To use one,
+    pass analyze_conversation a config whose 'behaviors' list includes "preset:<identifier>",
+    for example {"behaviors": ["preset:<identifier>"]}.
+    """
+    data = await get_json("list_triage_presets", "/api/velma-2-batch/list-presets")
+    presets = data.get("presets")
+    if not isinstance(presets, list):
+        raise ToolError("Velma returned an unexpected JSON shape.")
+    return [
+        {"identifier": p.get("identifier"), "short_description": p.get("short_description")}
+        for p in presets
+        if isinstance(p, dict)
+    ]
 
 
 @mcp.tool()

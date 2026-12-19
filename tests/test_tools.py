@@ -301,10 +301,10 @@ NEW_TOOLS = [
 ]  # fmt: skip
 
 
-async def test_twelve_tools_registered():
+async def test_thirteen_tools_registered():
     names = {t.name for t in await server.mcp.list_tools()}
-    assert {n for n, *_ in NEW_TOOLS} <= names
-    assert len(names) == 12
+    assert {n for n, *_ in NEW_TOOLS} | {"list_triage_presets"} <= names
+    assert len(names) == 13
 
 
 async def test_emotion(api, audio):
@@ -427,3 +427,100 @@ async def test_new_tools_transport_error_hides_key(api, audio, name, url, kwargs
     with pytest.raises(ToolError) as exc:
         await getattr(server, name)("clip.wav", **kwargs)
     assert KEY not in str(exc.value)
+
+
+# --- list_triage_presets ------------------------------------------------------------
+
+PRESETS = TRIAGE + "/list-presets"
+
+
+async def test_list_triage_presets(api):
+    route = api.get(PRESETS).respond(200, json=load("presets.json"))
+    out = await server.list_triage_presets()
+    assert out == [
+        {"identifier": "service_churn", "short_description": "Customer decides to cancel an ongoing service."},
+        {"identifier": "harassment", "short_description": "Targeted, repeated hostile behavior toward a participant."},
+    ]  # fmt: skip
+    req = route.calls.last.request
+    assert req.method == "GET" and req.headers["x-api-key"] == KEY and req.content == b""
+
+
+async def test_list_triage_presets_skips_non_dict_entries(api):
+    presets = ["junk", {"identifier": "a", "short_description": "A", "name": "x"}, None]
+    api.get(PRESETS).respond(200, json={"presets": presets})
+    assert await server.list_triage_presets() == [{"identifier": "a", "short_description": "A"}]
+
+
+@pytest.mark.parametrize(
+    "status,expect", [(401, "API key"), (403, "403"), (500, "500")]
+)
+async def test_list_triage_presets_errors(api, status, expect):
+    api.get(PRESETS).respond(status, json={"detail": f"echo {KEY} here"})
+    with pytest.raises(ToolError) as exc:
+        await server.list_triage_presets()
+    msg = str(exc.value)
+    assert f"({status})" in msg and expect in msg
+    assert KEY not in msg and "***" in msg
+
+
+@pytest.mark.parametrize(
+    "error,expect", [(httpx.ConnectError(f"boom {KEY}"), "Velma"), (httpx.ReadTimeout("t"), "timed out")]
+)
+async def test_list_triage_presets_transport_errors(api, error, expect):
+    api.get(PRESETS).mock(side_effect=error)
+    with pytest.raises(ToolError) as exc:
+        await server.list_triage_presets()
+    assert expect in str(exc.value) and KEY not in str(exc.value)
+
+
+async def test_list_triage_presets_missing_key(api, monkeypatch):
+    monkeypatch.delenv("VELMA_API_KEY")
+    route = api.get(PRESETS).respond(200, json=load("presets.json"))
+    with pytest.raises(ToolError, match="VELMA_API_KEY is not set"):
+        await server.list_triage_presets()
+    assert not route.called
+
+
+@pytest.mark.parametrize(
+    "kwargs,expect",
+    [({"json": {}}, "unexpected JSON shape"), ({"json": {"presets": "x"}}, "unexpected JSON shape"),
+     ({"text": "<html>ok</html>"}, "not valid JSON")],
+)  # fmt: skip
+async def test_list_triage_presets_bad_body(api, kwargs, expect):
+    api.get(PRESETS).respond(200, **kwargs)
+    with pytest.raises(ToolError, match=expect):
+        await server.list_triage_presets()
+
+
+@pytest.mark.parametrize("where", ["open", "read"])
+async def test_upload_file_read_error_still_mapped(api, audio, monkeypatch, where):
+    route = api.post(EMOTION).respond(200, json=load("emotion.json"))
+    real_open = type(audio).open
+
+    class BadFile:
+        def __init__(self, fh):
+            self.fh = fh
+
+        def read(self, *a):
+            raise PermissionError("denied")
+
+        def __getattr__(self, name):
+            return getattr(self.fh, name)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.fh.close()
+
+    def fake_open(self, *a, **k):
+        if where == "open":
+            raise PermissionError("denied")
+        return BadFile(real_open(self, *a, **k))
+
+    monkeypatch.setattr(type(audio), "open", fake_open)
+    with pytest.raises(ToolError, match=r"Could not read the file \(PermissionError\)"):
+        await server.detect_emotion("clip.wav")
+    assert not route.called
+    assert client._get_semaphore()._value == client.MAX_CONCURRENCY
+

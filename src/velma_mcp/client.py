@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import mimetypes
+from collections.abc import Awaitable, Callable
 from email.message import Message
 from pathlib import Path
 from typing import Any
@@ -98,6 +99,32 @@ def error_message(status: int, detail: str) -> str:
     return f"Unexpected response from Velma ({status}): {d}."
 
 
+async def _request(
+    tool: str,
+    key: str,
+    send: Callable[[httpx.AsyncClient], Awaitable[httpx.Response]],
+    timeout_message: str,
+) -> httpx.Response:
+    """Run `send` under the shared limits and error mapping. Return a 200 response."""
+    try:
+        async with _get_semaphore():
+            async with httpx.AsyncClient(timeout=TIMEOUT) as http:
+                response = await send(http)
+    except httpx.TimeoutException:
+        log.warning("tool=%s timeout", tool)
+        raise ToolError(timeout_message) from None
+    except httpx.TransportError as exc:
+        log.warning("tool=%s transport_error=%s", tool, type(exc).__name__)
+        raise ToolError(
+            f"Could not reach Velma ({type(exc).__name__}). Check your network and VELMA_API_BASE_URL."
+        ) from None
+    log.info("tool=%s status=%s", tool, response.status_code)
+    if response.status_code != 200:
+        msg = error_message(response.status_code, _detail_text(response))
+        raise ToolError(scrub(msg, key))
+    return response
+
+
 async def post_upload(
     tool: str,
     endpoint: str,
@@ -108,34 +135,38 @@ async def post_upload(
     key = get_api_key()
     url = load_settings().api_base_url + endpoint
     mime = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
+
+    async def send(http: httpx.AsyncClient) -> httpx.Response:
+        with file.open("rb") as fh:
+            return await http.post(
+                url,
+                headers={"X-API-Key": key},
+                data=fields or {},
+                files={"upload_file": (file.name, fh, mime)},
+            )
+
     try:
-        async with _get_semaphore():
-            async with httpx.AsyncClient(timeout=TIMEOUT) as http:
-                with file.open("rb") as fh:
-                    response = await http.post(
-                        url,
-                        headers={"X-API-Key": key},
-                        data=fields or {},
-                        files={"upload_file": (file.name, fh, mime)},
-                    )
-    except httpx.TimeoutException:
-        log.warning("tool=%s timeout", tool)
-        raise ToolError(
+        return await _request(
+            tool,
+            key,
+            send,
             "The request to Velma timed out. The file may be long. "
-            "Try a shorter file or try again."
-        ) from None
-    except httpx.TransportError as exc:
-        log.warning("tool=%s transport_error=%s", tool, type(exc).__name__)
-        raise ToolError(
-            f"Could not reach Velma ({type(exc).__name__}). Check your network and VELMA_API_BASE_URL."
-        ) from None
+            "Try a shorter file or try again.",
+        )
     except OSError as exc:
         raise ToolError(f"Could not read the file ({type(exc).__name__}).") from None
-    log.info("tool=%s status=%s", tool, response.status_code)
-    if response.status_code != 200:
-        msg = error_message(response.status_code, _detail_text(response))
-        raise ToolError(scrub(msg, key))
-    return response
+
+
+async def get_json(tool: str, endpoint: str) -> dict[str, Any]:
+    """GET a JSON object from Velma with the same limits and error mapping as uploads."""
+    key = get_api_key()
+    url = load_settings().api_base_url + endpoint
+
+    async def send(http: httpx.AsyncClient) -> httpx.Response:
+        return await http.get(url, headers={"X-API-Key": key})
+
+    response = await _request(tool, key, send, "The request to Velma timed out. Try again.")
+    return json_body(response)
 
 
 def json_body(response: httpx.Response) -> dict[str, Any]:
