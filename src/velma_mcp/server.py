@@ -312,7 +312,11 @@ async def detect_emotion(file_path: str) -> dict[str, Any]:
 
 
 @mcp.tool()
-async def detect_accent(file_path: str) -> dict[str, Any]:
+async def detect_accent(
+    file_path: str,
+    use_ensemble: bool | None = None,
+    training_permitted: bool | None = None,
+) -> dict[str, Any]:
     """Detect the accent in one audio file: one whole-file label plus a label per time window.
 
     The result is a model signal, not proof of origin. The audio is uploaded to Modulate's
@@ -322,9 +326,16 @@ async def detect_accent(file_path: str) -> dict[str, Any]:
     than one window has an empty time_series.
 
     file_path: path to the audio file, relative to VELMA_MCP_BASE_PATH or absolute inside it.
+    use_ensemble: when true, run a more thorough ensemble analysis (slower, may change labels).
+    training_permitted: defaults to true on the API; set to false to request an opt-out from
+        model improvement for this call.
     """
     path = resolve_input(file_path, load_settings().base_path, SPEECH_EXTENSIONS)
-    response = await post_upload("detect_accent", "/api/velma-2-accent-batch", path)
+    form = _form(
+        use_ensemble=use_ensemble,
+        training_permitted=training_permitted,
+    )
+    response = await post_upload("detect_accent", "/api/velma-2-accent-batch", path, form)
     data = json_body(response)
     return {
         "accent": data.get("accent"),

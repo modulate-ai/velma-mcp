@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `detect_accent`: added optional `use_ensemble` and `training_permitted` boolean parameters.
+
 ## 0.2.0
 
 - Moved out of the combined `velma-agent-tools` repo into its own repository, with the package at the repo root.

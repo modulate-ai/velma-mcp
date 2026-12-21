@@ -318,10 +318,22 @@ async def test_emotion(api, audio):
 
 
 async def test_accent(api, audio):
-    api.post(ACCENT).respond(200, json=load("accent.json"))
+    route = api.post(ACCENT).respond(200, json=load("accent.json"))
     out = await server.detect_accent("clip.wav")
     assert out["accent"] == "British"
     assert len(out["time_series"]) == 2
+    body = route.calls.last.request.content
+    assert b'name="use_ensemble"' not in body
+    assert b'name="training_permitted"' not in body
+
+
+async def test_accent_options(api, audio):
+    route = api.post(ACCENT).respond(200, json=load("accent.json"))
+    out = await server.detect_accent("clip.wav", use_ensemble=True, training_permitted=False)
+    assert out["accent"] == "British"
+    body = route.calls.last.request.content
+    assert b'name="use_ensemble"\r\n\r\ntrue' in body
+    assert b'name="training_permitted"\r\n\r\nfalse' in body
 
 
 async def test_language(api, audio):
