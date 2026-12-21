@@ -211,6 +211,7 @@ async def transcribe_audio(
     deepfake_signal: bool | None = None,
     pii_phi_tagging: bool | None = None,
     language: str | None = None,
+    medical_domain: bool | None = None,
 ) -> dict[str, Any]:
     """Transcribe an audio file with Velma speech-to-text.
 
@@ -226,6 +227,8 @@ async def transcribe_audio(
     deepfake_signal: add a deepfake_score (0 natural to 1 synthetic) per utterance.
     pii_phi_tagging: wrap PII/PHI in tags inside the text.
     language: optional ISO 639-1 hint such as 'en'. Omit to auto-detect.
+    medical_domain: refine the transcript for medical dictation (clinical terms, patient
+      identifiers). Applies to English audio only and adds some latency.
     """
     _check_language(language)
     path = resolve_input(file_path, load_settings().base_path, SPEECH_EXTENSIONS)
@@ -240,6 +243,7 @@ async def transcribe_audio(
             deepfake_signal=deepfake_signal,
             pii_phi_tagging=pii_phi_tagging,
             language=language,
+            medical_domain=medical_domain,
         ),
     )
     data = json_body(response)

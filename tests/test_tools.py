@@ -74,8 +74,25 @@ async def test_transcribe_sends_only_set_fields(api, audio):
     body = route.calls.last.request.content.decode("latin-1")
     assert 'name="emotion_signal"\r\n\r\ntrue' in body
     assert 'name="speaker_diarization"\r\n\r\nfalse' in body
-    for absent in ("accent_signal", "deepfake_signal", "pii_phi_tagging", "language", "config"):
+    for absent in (
+        "accent_signal",
+        "deepfake_signal",
+        "pii_phi_tagging",
+        "language",
+        "medical_domain",
+        "config",
+    ):
         assert f'name="{absent}"' not in body
+
+
+async def test_transcribe_medical_domain(api, audio):
+    route = api.post(STT).respond(200, json=load("stt.json"))
+    await server.transcribe_audio("clip.wav", medical_domain=True)
+    body = route.calls.last.request.content.decode("latin-1")
+    assert 'name="medical_domain"\r\n\r\ntrue' in body
+    await server.transcribe_audio("clip.wav", medical_domain=False)
+    body = route.calls.last.request.content.decode("latin-1")
+    assert 'name="medical_domain"\r\n\r\nfalse' in body
 
 
 async def test_transcribe_rejects_bad_language(api, audio):
