@@ -200,7 +200,7 @@ CASES = [
     (422, {"detail": E["422_list"]}, "body.upload_file: Field required"),
     (429, E["429_concurrency"], "try again"), (429, E["429_credits"], "Do not retry"),
     (429, E["429_monthly"], "Do not retry"), (500, E["500"], "500"),
-    (502, E["502"], "502"), (504, E["504"], "504"),
+    (502, E["502"], "502"), (504, E["504"], "504"), (410, E["410"], "transcribe_audio"),
 ]  # fmt: skip
 
 
@@ -231,7 +231,7 @@ async def test_non_json_error_body(api, audio):
         await server.transcribe_audio("clip.wav")
 
 
-@pytest.mark.parametrize("status", [400, 401, 403, 413, 422, 429, 500, 502, 504])
+@pytest.mark.parametrize("status", [400, 401, 403, 410, 413, 422, 429, 500, 502, 504])
 async def test_key_never_in_errors(api, audio, status):
     api.post(STT).respond(status, json={"detail": f"echo {KEY} here"})
     with pytest.raises(ToolError) as exc:
@@ -427,3 +427,14 @@ async def test_new_tools_transport_error_hides_key(api, audio, name, url, kwargs
     with pytest.raises(ToolError) as exc:
         await getattr(server, name)("clip.wav", **kwargs)
     assert KEY not in str(exc.value)
+
+
+async def test_english_fast_410_points_to_transcribe_audio(api, audio):
+    api.post(STT_EN_FAST).respond(410, json={"detail": E["410"]})
+    with pytest.raises(ToolError) as exc:
+        await server.transcribe_english_fast("clip.wav")
+    msg = str(exc.value)
+    assert "(410)" in msg
+    assert "transcribe_audio" in msg
+    assert "Unexpected response" not in msg
+    assert KEY not in msg

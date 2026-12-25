@@ -93,6 +93,12 @@ def error_message(status: int, detail: str) -> str:
         return f"Velma could not process the input (422): {d}."
     if status == 504:
         return f"Velma timed out (504): {d}. Try again, or use a shorter file."
+    if status == 410:
+        return (
+            f"Velma endpoint has been retired (410): {d}. "
+            "Use transcribe_audio instead. "
+            "See https://docs.modulate.ai/guides/migrate-from-fast-stt."
+        )
     if status in (500, 502):
         return f"Velma server error ({status}): {d}. Try again later."
     return f"Unexpected response from Velma ({status}): {d}."

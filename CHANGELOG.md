@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Map HTTP 410 Gone to a message that says the endpoint has been retired and to use transcribe_audio instead.
+
+
 ## 0.2.0
 
 - Moved out of the combined `velma-agent-tools` repo into its own repository, with the package at the repo root.
