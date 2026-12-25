@@ -427,3 +427,44 @@ async def test_new_tools_transport_error_hides_key(api, audio, name, url, kwargs
     with pytest.raises(ToolError) as exc:
         await getattr(server, name)("clip.wav", **kwargs)
     assert KEY not in str(exc.value)
+
+
+async def test_transcribe_rejects_non_json_success_body(api, audio):
+    api.post(STT).respond(200, content=b"not json")
+    with pytest.raises(ToolError, match="not valid JSON"):
+        await server.transcribe_audio("clip.wav")
+
+
+async def test_transcribe_rejects_json_list_success_body(api, audio):
+    api.post(STT).respond(200, json=[1, 2])
+    with pytest.raises(ToolError, match="unexpected JSON shape"):
+        await server.transcribe_audio("clip.wav")
+
+
+async def test_redact_rejects_multipart_without_boundary(api, audio):
+    body, _ = multipart_body(load("redaction_metadata.json"), MP3)
+    api.post(REDACT).respond(200, content=body, headers={"content-type": "multipart/form-data"})
+    with pytest.raises(ToolError, match="no multipart boundary"):
+        await server.redact_audio("clip.wav")
+
+
+async def test_redact_rejects_metadata_that_is_not_json(api, audio):
+    body, ctype = multipart_body({"placeholder": True}, MP3)
+    body = body.replace(b'{"placeholder": true}', b"not json")
+    api.post(REDACT).respond(200, content=body, headers={"content-type": ctype})
+    with pytest.raises(ToolError, match="not valid JSON"):
+        await server.redact_audio("clip.wav")
+
+
+async def test_redact_rejects_metadata_json_list(api, audio):
+    body, ctype = multipart_body([1, 2], MP3)
+    api.post(REDACT).respond(200, content=body, headers={"content-type": ctype})
+    with pytest.raises(ToolError, match="unexpected shape"):
+        await server.redact_audio("clip.wav")
+
+
+async def test_redact_rejects_invalid_language(api, audio):
+    route = api.post(REDACT)
+    with pytest.raises(ToolError, match="Invalid language"):
+        await server.redact_audio("clip.wav", language="not a lang!")
+    assert not route.called
