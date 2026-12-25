@@ -157,6 +157,8 @@ On a human reading (`real-2.wav`) all 3 frames came back `non-synthetic`, mean c
 
 ## Environment variables
 
+See [.env.example](.env.example) for the same variables. The server does not load .env files automatically; set them in the MCP client's env block or your shell.
+
 | Variable | Default | Meaning |
 | - | - | - |
 | `VELMA_API_KEY` | none, required | Your Velma API key. Sent only to Modulate in the `X-API-Key` header. |
