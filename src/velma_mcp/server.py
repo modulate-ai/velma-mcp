@@ -360,7 +360,7 @@ async def detect_language(file_path: str) -> dict[str, Any]:
 
 @mcp.tool()
 async def detect_audio_events(file_path: str) -> dict[str, Any]:
-    """Detect sound events (crying, laughter, applause, bark, gunshot, instruments and more) in one audio file.
+    """Detect sound events (crying, laughter, applause, bark, gunshot, instruments, etc.) in one audio file.
 
     The result is a probability signal, not proof. The audio is uploaded to Modulate's Velma
     API. Allowed formats: aac, aiff, flac, mp3, mp4, mov, ogg, opus, wav, webm. Max 100 MB.

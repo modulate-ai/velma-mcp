@@ -5,8 +5,8 @@ import pytest
 import respx
 from mcp.server.fastmcp.exceptions import ToolError
 
-from velma_mcp import client, server
 from conftest import BASE, KEY, MP3, load, multipart_body
+from velma_mcp import client, server
 
 SVD = BASE + "/api/velma-2-synthetic-voice-detection-batch"
 MUSIC = BASE + "/api/velma-2-ai-music-detection-batch"

@@ -202,6 +202,7 @@ More causes and fixes are in the Velma [troubleshooting guide](https://docs.modu
 
 ```bash
 uv sync
+uv run ruff check .                # lint
 uv run pytest                      # live tests are skipped without a key
 VELMA_API_KEY=... uv run pytest    # also runs the live tests against fixtures/
 npx @modelcontextprotocol/inspector uvx --from . velma-mcp    # try the tools in a browser

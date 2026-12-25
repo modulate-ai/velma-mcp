@@ -10,8 +10,8 @@ import json
 import pytest
 import respx
 
-from velma_mcp import server
 from conftest import BASE, DATA
+from velma_mcp import server
 
 REAL = DATA / "real"
 

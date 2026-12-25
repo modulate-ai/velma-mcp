@@ -6,6 +6,7 @@ Fixes and new tools are welcome.
 
 ```bash
 uv sync
+uv run ruff check .  # lint
 uv run pytest        # live tests are skipped without VELMA_API_KEY
 ```
 
