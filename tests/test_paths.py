@@ -19,6 +19,25 @@ def test_relative_and_absolute_inside(tmp_path):
     assert resolve_input(str(p), tmp_path, WIDE_EXTENSIONS) == p.resolve()
 
 
+@pytest.mark.parametrize("file_path", ["", "   "])
+def test_empty_path(tmp_path, file_path):
+    with pytest.raises(ToolError, match="empty"):
+        resolve_input(file_path, tmp_path, WIDE_EXTENSIONS)
+
+
+def test_unknown_user(tmp_path, monkeypatch):
+    # Windows may guess a sibling profile even when the user does not exist.
+    monkeypatch.delenv("USERPROFILE", raising=False)
+    monkeypatch.delenv("HOMEPATH", raising=False)
+    with pytest.raises(ToolError, match="could not be resolved"):
+        resolve_input("~nosuchuser/a.wav", tmp_path, WIDE_EXTENSIONS)
+
+
+def test_embedded_nul(tmp_path):
+    with pytest.raises(ToolError, match="could not be resolved"):
+        resolve_input("a\x00b.wav", tmp_path, WIDE_EXTENSIONS)
+
+
 def test_dotdot_escape(tmp_path):
     base = tmp_path / "base"
     base.mkdir()

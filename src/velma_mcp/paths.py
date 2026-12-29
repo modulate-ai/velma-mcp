@@ -34,12 +34,15 @@ def resolve_input(file_path: str, base_path: Path, allowed: frozenset[str]) -> P
     """Return the resolved path of a safe, uploadable file or raise ToolError."""
     if not file_path or not file_path.strip():
         raise ToolError("file_path is empty.")
-    candidate = Path(file_path).expanduser()
-    if not candidate.is_absolute():
-        candidate = base_path / candidate
     try:
+        # On Windows, resolve() can silently preserve an embedded NUL.
+        if "\x00" in file_path:
+            raise ValueError("embedded null character")
+        candidate = Path(file_path).expanduser()
+        if not candidate.is_absolute():
+            candidate = base_path / candidate
         resolved = candidate.resolve()
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, ValueError):
         raise ToolError("file_path could not be resolved.") from None
     base = base_path.resolve()
     if not resolved.is_relative_to(base):
