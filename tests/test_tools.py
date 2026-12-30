@@ -1,4 +1,6 @@
 import asyncio
+import sys
+from importlib.metadata import version as package_version
 
 import httpx
 import pytest
@@ -186,9 +188,60 @@ async def test_redact_quoted_boundary_and_case(api, audio):
 
 
 async def test_invalid_output_mode_at_startup(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["velma-mcp"])
     monkeypatch.setenv("VELMA_MCP_OUTPUT_MODE", "nope")
     with pytest.raises(SystemExit):
         server.main()
+
+
+def test_cli_version(monkeypatch, capsys):
+    calls: list[bool] = []
+    monkeypatch.setattr(server.mcp, "run", lambda: calls.append(True))
+    monkeypatch.setattr(sys, "argv", ["velma-mcp", "--version"])
+    with pytest.raises(SystemExit) as exc:
+        server.main()
+    assert exc.value.code == 0
+    assert capsys.readouterr().out.strip() == f"velma-mcp {package_version('velma-mcp')}"
+    assert not calls
+
+
+def test_cli_help(monkeypatch, capsys):
+    calls: list[bool] = []
+    monkeypatch.setattr(server.mcp, "run", lambda: calls.append(True))
+    monkeypatch.setattr(sys, "argv", ["velma-mcp", "--help"])
+    with pytest.raises(SystemExit) as exc:
+        server.main()
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "velma-mcp" in out
+    for var in (
+        "VELMA_API_KEY",
+        "VELMA_MCP_BASE_PATH",
+        "VELMA_MCP_OUTPUT_MODE",
+        "VELMA_API_BASE_URL",
+    ):
+        assert var in out
+    assert not calls
+
+
+def test_cli_unknown_arg(monkeypatch, capsys):
+    calls: list[bool] = []
+    monkeypatch.setattr(server.mcp, "run", lambda: calls.append(True))
+    monkeypatch.setattr(sys, "argv", ["velma-mcp", "--unknown"])
+    with pytest.raises(SystemExit) as exc:
+        server.main()
+    assert exc.value.code == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
+    assert not calls
+
+
+def test_cli_no_args_starts_server(monkeypatch):
+    calls: list[bool] = []
+    monkeypatch.setattr(server.mcp, "run", lambda: calls.append(True))
+    monkeypatch.setattr(sys, "argv", ["velma-mcp"])
+    monkeypatch.delenv("VELMA_MCP_OUTPUT_MODE", raising=False)
+    server.main()
+    assert calls == [True]
 
 
 # --- errors -------------------------------------------------------------------------

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import re
 import sys
 import uuid
 from collections import OrderedDict
+from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import Any
 
@@ -488,7 +490,29 @@ async def transcribe_multilingual_fast(
     }
 
 
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="velma-mcp",
+        description="Local MCP stdio server for Modulate's Velma voice AI.",
+        epilog=(
+            "environment variables:\n"
+            "  VELMA_API_KEY          Your Velma API key (required for API calls)\n"
+            "  VELMA_MCP_BASE_PATH    Allowed folder for input files (default: ~/Desktop)\n"
+            "  VELMA_MCP_OUTPUT_MODE  Redacted audio mode: files, resources, or both (default: files)\n"
+            "  VELMA_API_BASE_URL     API base URL (default: https://platform.modulate.ai)"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {package_version('velma-mcp')}",
+    )
+    return parser
+
+
 def main() -> None:
+    _build_parser().parse_args(sys.argv[1:])
     logging.basicConfig(
         stream=sys.stderr, level=logging.INFO, format="velma-mcp %(levelname)s %(message)s"
     )

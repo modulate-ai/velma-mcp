@@ -207,7 +207,7 @@ VELMA_API_KEY=... uv run pytest    # also runs the live tests against fixtures/
 npx @modelcontextprotocol/inspector uvx --from . velma-mcp    # try the tools in a browser
 ```
 
-Most tests use mocked responses. Some data in `tests/data/` is derived from the OpenAPI spec examples and some in `tests/data/real/` was captured from the live API. `tests/test_live.py` expects `synthetic-1.wav`, `real-1.wav`, `music-1.wav` and `pii-speech.wav` in [`fixtures/`](./fixtures). Sources and licences: [`SOURCES.md`](./fixtures/SOURCES.md). To add a tool, see [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+Most tests use mocked responses. Some data in `tests/data/` is derived from the OpenAPI spec examples and some in `tests/data/real/` was captured from the live API. `tests/test_live.py` expects `synthetic-1.wav`, `real-1.wav`, `music-1.wav` and `pii-speech.wav` in [`fixtures/`](./fixtures). Sources and licences: [`SOURCES.md`](./fixtures/SOURCES.md). Run `uv run velma-mcp --help` or `uv run velma-mcp --version` to inspect CLI usage, environment variables, and the installed version without starting the server. To add a tool, see [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ## Links
 
