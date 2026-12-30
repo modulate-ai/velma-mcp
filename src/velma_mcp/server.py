@@ -37,7 +37,7 @@ def _form(**fields: bool | str | None) -> dict[str, str]:
 
 
 def _check_language(language: str | None) -> None:
-    if language is not None and not LANGUAGE_PATTERN.match(language):
+    if language is not None and not LANGUAGE_PATTERN.fullmatch(language):
         raise ToolError(
             f"Invalid language '{language}'. Use an ISO 639-1 code such as 'en' or 'fr' "
             "(a region suffix like 'en-US' is accepted)."

@@ -78,10 +78,11 @@ async def test_transcribe_sends_only_set_fields(api, audio):
         assert f'name="{absent}"' not in body
 
 
-async def test_transcribe_rejects_bad_language(api, audio):
+@pytest.mark.parametrize("language", ["english!", "en\n"])
+async def test_transcribe_rejects_bad_language(api, audio, language):
     route = api.post(STT).respond(200, json=load("stt.json"))
     with pytest.raises(ToolError, match="language"):
-        await server.transcribe_audio("clip.wav", language="english!")
+        await server.transcribe_audio("clip.wav", language=language)
     assert not route.called
     await server.transcribe_audio("clip.wav", language="en-US")
     assert route.called
