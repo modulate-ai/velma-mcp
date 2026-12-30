@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added `--help` and `--version` CLI flags to `velma-mcp` so they print usage or version information and exit instead of starting the stdio server.
+
 ## 0.2.0
 
 - Moved out of the combined `velma-agent-tools` repo into its own repository, with the package at the repo root.
